@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="es"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IES Alejo Vera - Plataforma de Propuestas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hero-gradient { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .vote-btn { transition: all 0.2s ease; }
+        .vote-btn:hover { transform: scale(1.1); }
+        .vote-btn.active { color: #3b82f6; }
+        .proposal-card { border-left: 4px solid #3b82f6; }
+        .category-art { border-left-color: #f59e0b; }
+        .category-infra { border-left-color: #10b981; }
+        .category-academico { border-left-color: #8b5cf6; }
+        .category-otros { border-left-color: #6b7280; }
+        .admin-hidden { display: none; }
+    </style>
+<script src="https://statics.moonshot.cn/sdk/preview-widgets.min.js" defer=""></script></head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Header -->
+    <header class="hero-gradient py-12">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-8">
+                <div class="flex items-center justify-center mb-4">
+                    <i class="fas fa-graduation-cap text-4xl text-blue-600 mr-4"></i>
+                    <h1 class="text-4xl font-bold text-gray-800">IES Alejo Vera</h1>
+                </div>
+                <p class="text-xl text-gray-600 mb-2">Plataforma de Propuestas de Mejora</p>
+                <div class="flex items-center justify-center space-x-6 text-sm text-gray-500">
+                    <span class="flex items-center">
+                        <i class="fas fa-users mr-2"></i>
+                        Consejo Escolar - Sector Alumnos
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fas fa-star mr-2"></i>
+                        Asociación Generación Gallarda
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="bg-white rounded-lg p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-blue-600" id="proposalCount">0</div>
+                    <div class="text-gray-600">Propuestas Activas</div>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-green-600" id="totalVotes">0</div>
+                    <div class="text-gray-600">Votos Totales</div>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-purple-600" id="topProposal">-</div>
+                    <div class="text-gray-600">Más Votada</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex space-x-8">
+                    <button onclick="showSection(&#39;proposals&#39;)" class="nav-btn text-blue-600 font-medium border-b-2 border-blue-600 pb-1">
+                        <i class="fas fa-comments mr-2"></i>Foro de Propuestas
+                    </button>
+                    <button onclick="showSection(&#39;submit&#39;)" class="nav-btn text-gray-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Nueva Propuesta
+                    </button>
+                    <button onclick="showSection(&#39;about&#39;)" class="nav-btn text-gray-600 hover:text-blue-600 transition-colors">
+                        <i class="fas fa-info-circle mr-2"></i>Acerca de
+                    </button>
+                </div>
+                <button onclick="showAdminLogin()" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Proposals Section -->
+        <section id="proposals-section" class="section-content">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Propuestas de la Comunidad</h2>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button onclick="filterProposals(&#39;all&#39;)" class="filter-btn px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium">
+                        Todas
+                    </button>
+                    <button onclick="filterProposals(&#39;infraestructura&#39;)" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-300">
+                        Infraestructura
+                    </button>
+                    <button onclick="filterProposals(&#39;academico&#39;)" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-300">
+                        Académico
+                    </button>
+                    <button onclick="filterProposals(&#39;arte&#39;)" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-300">
+                        Arte y Creatividad
+                    </button>
+                    <button onclick="filterProposals(&#39;otros&#39;)" class="filter-btn px-4 py-2 bg-gray-200 text-gray-700 rounded-full text-sm font-medium hover:bg-gray-300">
+                        Otros
+                    </button>
+                </div>
+            </div>
+            
+            <div id="proposals-container" class="space-y-4">
+                <!-- Las propuestas se cargarán dinámicamente aquí -->
+            </div>
+        </section>
+
+        <!-- Submit Section -->
+        <section id="submit-section" class="section-content hidden">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Comparte tu Propuesta</h2>
+                <div class="bg-white rounded-lg shadow-sm p-6">
+                    <form id="proposal-form" onsubmit="submitProposal(event)">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Título de la propuesta</label>
+                            <input type="text" id="proposal-title" required="" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Describe brevemente tu propuesta..."/>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Categoría</label>
+                            <select id="proposal-category" required="" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Selecciona una categoría</option>
+                                <option value="infraestructura">Infraestructura</option>
+                                <option value="academico">Académico</option>
+                                <option value="arte">Arte y Creatividad</option>
+                                <option value="otros">Otros</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 font-medium mb-2">Descripción detallada</label>
+                            <textarea id="proposal-description" required="" rows="6" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Explica tu propuesta con detalle, incluyendo posibles soluciones..."></textarea>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">Tu nombre (opcional)</label>
+                            <input type="text" id="proposal-author" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Puedes mantener el anonimato si lo prefieres"/>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <p class="text-sm text-gray-600">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Tu propuesta será pública y podrá ser votada por la comunidad
+                            </p>
+                            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-paper-plane mr-2"></i>Enviar Propuesta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about-section" class="section-content hidden">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Sobre esta Plataforma</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Nuestra Filosofía
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Esta plataforma nace con el objetivo de no solo identificar problemas, sino de 
+                            <strong>construir soluciones colectivas</strong>. Creemos que cada estudiante tiene 
+                            ideas valiosas que pueden mejorar nuestra experiencia educativa.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-sm p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-users text-blue-500 mr-2"></i>¿Quiénes Somos?
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed mb-3">
+                            <strong>Consejo Escolar del Sector de Alumnos</strong> y 
+                            <strong>Asociación de Jóvenes y Estudiantes &#34;Generación Gallarda&#34;</strong>
+                        </p>
+                        <p class="text-gray-600 leading-relaxed">
+                            Representantes estudiantiles que recopilan y canalizan las propuestas 
+                            hacia el equipo directivo del instituto.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-star text-purple-500 mr-2"></i>Cómo Funciona
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-edit text-blue-600 text-xl"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">1. Comparte</h4>
+                            <p class="text-gray-600 text-sm">Envía tu propuesta sin necesidad de registro</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-thumbs-up text-green-600 text-xl"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">2. Vota</h4>
+                            <p class="text-gray-600 text-sm">La comunidad vota las propuestas más relevantes</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-rocket text-purple-600 text-xl"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-800 mb-2">3. Actúa</h4>
+                            <p class="text-gray-600 text-sm">Las más votadas se presentan al equipo directivo</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-envelope text-red-500 mr-2"></i>Contacto
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-gray-700 mb-2">
+                                <strong>Email:</strong> 
+                                <a href="mailto:generaciongallarda@gmail.com" class="text-blue-600 hover:underline">
+                                    generaciongallarda@gmail.com
+                                </a>
+                            </p>
+                            <p class="text-gray-700">
+                                <strong>Fundador del proyecto:</strong> Adrián Nicholls
+                            </p>
+                        </div>
+                        <div class="text-gray-600">
+                            <p class="text-sm">
+                                ¿Tienes dudas sobre cómo funciona la plataforma? 
+                                ¿Necesitas ayuda para formular una propuesta?
+                            </p>
+                            <p class="text-sm mt-2">
+                                ¡No dudes en contactarnos!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Login Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Panel de Administración</h3>
+            <form onsubmit="adminLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 font-medium mb-2">Contraseña de Administrador</label>
+                    <input type="password" id="admin-password" required="" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Ingresa la contraseña..."/>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="hideAdminLogin()" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                        Acceder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin-panel" class="fixed bottom-6 right-6 bg-white rounded-lg shadow-lg p-4 hidden z-40">
+        <h4 class="font-semibold text-gray-800 mb-3">Panel Admin</h4>
+        <div class="space-y-2">
+            <button onclick="exportData()" class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded">
+                <i class="fas fa-download mr-2"></i>Exportar Datos
+            </button>
+            <button onclick="clearAllProposals()" class="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded">
+                <i class="fas fa-trash mr-2"></i>Limpiar Todas
+            </button>
+            <button onclick="logoutAdmin()" class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded">
+                <i class="fas fa-sign-out-alt mr-2"></i>Cerrar Sesión
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-gray-300 mb-2">
+                Plataforma desarrollada para el IES Alejo Vera - Marchamalo
+            </p>
+            <p class="text-gray-400 text-sm">
+                © Consejo Escolar de Alumnos &amp; Generación Gallarda
+            </p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body></html>
